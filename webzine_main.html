@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>진학사 학습피드</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:    #1351B4;
+      --blue-light: #E8F1FF;
+      --text-1:  #191F28;
+      --text-2:  #4E5968;
+      --text-3:  #8B95A1;
+      --border:  #E5E8EB;
+      --surface: #F2F4F6;
+      --nav-h:   60px;
+    }
+
+    body {
+      font-family: -apple-system, 'Apple SD Gothic Neo', 'Pretendard',
+                   BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--surface);
+      color: var(--text-1);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    /* ── NAV ── */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .logo svg { display: block; }
+
+    /* 햄버거 버튼 (모바일) */
+    .hamburger {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--text-1);
+      border-radius: 2px;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 4px;
+      justify-content: flex-end;
+      flex: 1;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-2);
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: background .12s, color .12s;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover { background: var(--surface); color: var(--text-1); }
+    .nav-links a.on    { color: var(--text-1); font-weight: 700; }
+
+    /* 모바일 드롭다운 */
+    .mobile-nav {
+      display: none;
+      flex-direction: column;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 0;
+    }
+
+    .mobile-nav.open { display: flex; }
+
+    .mobile-nav a {
+      display: block;
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mobile-nav a:last-child { border-bottom: none; }
+    .mobile-nav a:hover { background: var(--surface); color: var(--text-1); }
+
+    /* ── PAGE ── */
+    .page-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 32px 80px;
+    }
+
+    /* ════════════════════════════════════════
+       HERO CARD
+       flex 기반 — 오른쪽 컬럼 width 0 → 45% 애니메이션 (2.5초 후)
+    ════════════════════════════════════════ */
+    .hero-card {
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      height: 460px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.07);
+      margin-bottom: 24px;
+    }
+
+    /* ── 왼쪽 이미지 ── */
+    .hc-left {
+      position: relative;
+      flex-shrink: 0;
+      width: 100%;
+      transition: width .85s cubic-bezier(.4,0,.2,1);
+      background: linear-gradient(135deg, #0d1b35 0%, #1c3f7a 50%, #2563ae 100%);
+      overflow: hidden;
+    }
+
+    .hero-card.expanded .hc-left {
+      width: 55%;
+    }
+
+    /* 배경 장식 이모지 */
+    .hc-bg-deco {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 200px;
+      opacity: .12;
+      user-select: none;
+    }
+
+    /* 하단 그라데이션 */
+    .hc-left::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(0,0,0,.88) 0%,
+        rgba(0,0,0,.2)  45%,
+        transparent     100%
+      );
+    }
+
+    /* 텍스트 오버레이 */
+    .hc-overlay {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      z-index: 2;
+      padding: 28px 32px 32px;
+    }
+
+    .hc-eyebrow {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255,255,255,.65);
+      margin-bottom: 10px;
+      letter-spacing: .2px;
+    }
+
+    .hc-title {
+      font-size: 30px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.25;
+      letter-spacing: -.8px;
+      margin-bottom: 7px;
+    }
+
+    .hc-sub {
+      font-size: 14px;
+      color: rgba(255,255,255,.62);
+    }
+
+    /* ── 오른쪽 미리보기 ── */
+    .hc-right {
+      width: 0;
+      flex-shrink: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: width .85s cubic-bezier(.4,0,.2,1),
+                  opacity .45s ease .6s;
+    }
+
+    .hero-card.expanded .hc-right {
+      width: 45%;
+      opacity: 1;
+    }
+
+    .hc-right-inner {
+      width: 45vw;
+      max-width: 520px;
+      height: 100%;
+      padding: 28px 28px 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hc-intro {
+      font-size: 15px;
+      color: var(--text-2);
+      line-height: 1.75;
+    }
+
+    .hc-intro a { color: var(--blue); font-weight: 600; }
+
+    .hc-qhead {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-1);
+      letter-spacing: -.3px;
+    }
+
+    .hc-thumb-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .hc-thumb-img {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #1a2a4a 0%, #2d5fa8 55%, #4f91e0 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+      /* 초기: 아래에서 올라오기 전 상태 */
+      opacity: 0;
+      transform: translateY(44px);
+      transition: opacity .65s ease .85s,
+                  transform .75s cubic-bezier(.4,0,.2,1) .85s;
+    }
+
+    /* expanded 시 이미지 슬라이드업 */
+    .hero-card.expanded .hc-thumb-img {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 하단 화이트 그라데이션 오버레이 */
+    .hc-thumb-wrap::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 52%;
+      background: linear-gradient(
+        to top,
+        #fff 0%,
+        rgba(255,255,255,.82) 28%,
+        transparent 100%
+      );
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hc-read-btn {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      background: var(--blue);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 24px;
+      border-radius: 100px;
+      white-space: nowrap;
+      transition: background .15s, transform .15s;
+    }
+
+    .hc-read-btn:hover {
+      background: #0d3c8c;
+      transform: translateX(-50%) translateY(-2px);
+    }
+
+    /* ════════════════════════════════════════
+       하단 랭킹
+    ════════════════════════════════════════ */
+    .ranking-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 26px 22px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+
+    .box-title { font-size: 18px; font-weight: 800; letter-spacing: -.4px; margin-bottom: 4px; }
+    .box-sub   { font-size: 13px; color: var(--text-3); margin-bottom: 18px; }
+
+    .rank-list { list-style: none; }
+
+    .rank-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .rank-item:last-child { border-bottom: none; }
+    .rank-item:hover .ri-title { color: var(--blue); }
+
+    .ri-num {
+      font-size: 18px; font-weight: 900;
+      min-width: 20px; line-height: 1; padding-top: 2px;
+      color: var(--text-3);
+    }
+
+    .ri-num.top { color: var(--blue); }
+    .ri-title   { font-size: 15px; font-weight: 600; line-height: 1.5; transition: color .15s; }
+    .ri-tag     { font-size: 12px; color: var(--text-3); margin-top: 3px; }
+
+    /* ════════════════════════════════════════
+       콘텐츠 프리뷰 섹션
+    ════════════════════════════════════════ */
+    .promo-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-top: 24px;
+    }
+
+    .promo-block {
+      background: #fff;
+      border-radius: 20px;
+      padding: 28px 28px 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.07);
+    }
+
+    .pb-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .pb-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-light);
+      padding: 3px 10px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .pb-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -.4px;
+      flex: 1;
+    }
+
+    .pb-time {
+      font-size: 12px;
+      color: var(--text-3);
+      flex-shrink: 0;
+    }
+
+    .pb-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .pb-box {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .pb-box-icon { font-size: 22px; line-height: 1; }
+
+    .pb-box-stat {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--blue);
+      letter-spacing: -.5px;
+      line-height: 1.1;
+    }
+
+    .pb-box-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-1);
+      line-height: 1.45;
+    }
+
+    .pb-box-desc {
+      font-size: 12px;
+      color: var(--text-2);
+      line-height: 1.65;
+    }
+
+    .pb-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .pb-teaser {
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.7;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .pb-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px 24px;
+      border-radius: 100px;
+      transition: background .15s, transform .15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pb-btn:hover { background: #0d3c8c; transform: translateY(-1px); }
+
+    /* ════════════════════════════════════════
+       JINHAK FOOTER
+    ════════════════════════════════════════ */
+    .jinhak-footer {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      font-family: -apple-system, 'Apple SD Gothic Neo', 'Pretendard', sans-serif;
+    }
+
+    .jinhak-footer-top {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 32px 14px;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .jinhak-footer-top a {
+      font-size: 13px;
+      color: var(--text-2);
+      padding: 0 10px;
+      border-right: 1px solid var(--border);
+      line-height: 1;
+      transition: color .12s;
+    }
+
+    .jinhak-footer-top a:first-child { padding-left: 0; }
+    .jinhak-footer-top a:last-child  { border-right: none; }
+    .jinhak-footer-top a:hover { color: var(--blue); }
+    .jinhak-footer-top a.privacy { font-weight: 700; color: var(--text-1); }
+
+    .jinhak-footer-body {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px 32px 16px;
+    }
+
+    .jinhak-footer-info {
+      font-size: 13px;
+      color: var(--text-3);
+      line-height: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 18px;
+    }
+
+    .jinhak-footer-info span { white-space: nowrap; }
+
+    .jinhak-footer-bottom {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .jinhak-footer-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .jinhak-footer-copy {
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .jinhak-footer-email {
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .jinhak-footer-sns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sns-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all .12s;
+      text-decoration: none;
+    }
+
+    .sns-icon:hover { border-color: var(--blue); color: var(--blue); }
+
+    .jinhak-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cert-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 11px;
+      color: var(--text-3);
+      white-space: nowrap;
+    }
+
+    /* ════════════════════════════════════════
+       RESPONSIVE
+    ════════════════════════════════════════ */
+
+    /* 태블릿 768~1023 */
+    @media (max-width: 1023px) {
+      .page-wrap { padding: 20px 20px 60px; }
+
+      .hero-card { height: 380px; }
+      .hc-title  { font-size: 24px; }
+
+      .pb-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+      .jinhak-footer-top    { padding: 16px 20px 12px; }
+      .jinhak-footer-body   { padding: 14px 20px 12px; }
+      .jinhak-footer-bottom { padding: 0 20px 18px; }
+    }
+
+    /* 모바일 대형 481~767 */
+    @media (max-width: 767px) {
+      .nav-inner  { padding: 0 16px; gap: 12px; }
+      .nav-links  { display: none; }
+      .hamburger  { display: flex; }
+
+      .page-wrap  { padding: 14px 14px 48px; }
+
+      /* 히어로: 세로로 쌓기 — 이미지 위 / 미리보기 아래 */
+      .hero-card {
+        height: auto;
+        flex-direction: column;
+      }
+
+      /* 왼쪽 이미지: 전폭 (width 애니메이션은 무효, 내부 요소는 그대로) */
+      .hc-left {
+        width: 100% !important;
+        min-height: 230px;
+        transition: none;
+      }
+
+      /* 오른쪽 패널: 전폭, 상→하 슬라이드인 */
+      .hc-right {
+        width: 100% !important;
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity .55s ease .25s,
+                    transform .6s cubic-bezier(.4,0,.2,1) .25s;
+      }
+
+      .hero-card.expanded .hc-right {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .hc-right-inner {
+        width: 100%;
+        max-width: 100%;
+        padding: 18px 18px 22px;
+        gap: 12px;
+      }
+
+      /* 썸네일 고정 높이 (슬라이드업 애니메이션은 데스크탑 CSS 그대로 상속) */
+      .hc-thumb-wrap  { height: 160px; }
+
+      /* 이어서 보기 버튼: hover transform 충돌 방지 */
+      .hc-read-btn:hover { transform: translateX(-50%) translateY(-2px); }
+
+      .hc-title   { font-size: 22px; }
+      .hc-overlay { padding: 20px 18px 22px; }
+      .hc-intro   { font-size: 14px; }
+
+      .pb-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .promo-block { padding: 20px 18px; }
+      .pb-title { font-size: 17px; }
+      .pb-footer { flex-direction: column; align-items: flex-start; }
+
+      .jinhak-footer-top    { padding: 14px 14px 10px; flex-wrap: wrap; gap: 8px 0; }
+      .jinhak-footer-top a  { font-size: 12px; padding: 0 8px; }
+      .jinhak-footer-body   { padding: 12px 14px; }
+      .jinhak-footer-info   { font-size: 12px; gap: 0 10px; }
+      .jinhak-footer-bottom { padding: 0 14px 16px; flex-direction: column; align-items: flex-start; }
+    }
+
+    /* 모바일 소형 360~480 */
+    @media (max-width: 480px) {
+      .nav-inner  { padding: 0 12px; }
+      .page-wrap  { padding: 10px 10px 40px; }
+
+      /* 히어로 이미지 영역 */
+      .hc-left    { min-height: 200px; }
+      .hc-title   { font-size: 19px; letter-spacing: -.5px; }
+      .hc-sub     { font-size: 13px; }
+      .hc-overlay { padding: 16px 16px 20px; }
+
+      /* 오른쪽(아래) 패널 */
+      .hc-right-inner { padding: 16px 16px 20px; gap: 10px; }
+      .hc-intro       { font-size: 13px; }
+      .hc-qhead       { font-size: 15px; }
+      .hc-thumb-wrap  { height: 140px; }
+      .hc-read-btn    { font-size: 13px; padding: 9px 20px; bottom: 14px; }
+
+      .ranking-box  { padding: 18px 14px; }
+      .pb-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .promo-block { padding: 16px 14px; }
+      .pb-box { padding: 14px 12px; }
+      .pb-box-stat { font-size: 17px; }
+      .pb-box-label { font-size: 12px; }
+      .pb-box-desc { font-size: 11px; }
+
+      .jinhak-footer-top a { font-size: 11px; padding: 0 6px; }
+      .jinhak-footer-info  { font-size: 11px; }
+      .jinhak-footer-copy,
+      .jinhak-footer-email { font-size: 11px; }
+      .cert-badge          { font-size: 10px; padding: 0 7px; height: 24px; }
+    }
+
+    /* ════════════════════════════════════════
+       콘텐츠 홍보 섹션 — 4-카드 비주얼 그리드
+    ════════════════════════════════════════ */
+    .promo-v2 {
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+      margin-top: 48px;
+    }
+
+    .pb2-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .pb2-head-left {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .pb2-eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--blue);
+      background: var(--blue-light);
+      padding: 5px 12px;
+      border-radius: 100px;
+      margin-bottom: 12px;
+      letter-spacing: .3px;
+    }
+
+    .pb2-title {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -.8px;
+      color: var(--text-1);
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .pb2-sub {
+      font-size: 14px;
+      color: var(--text-3);
+      line-height: 1.55;
+    }
+
+    .pb2-more {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-2);
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .pb2-more:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-light);
+    }
+
+    .pb2-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .pb2-card {
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,.07);
+      transition: box-shadow .25s ease, transform .25s ease;
+      color: inherit;
+      text-decoration: none;
+    }
+    .pb2-card:hover {
+      box-shadow: 0 10px 24px rgba(0,0,0,.11);
+      transform: translateY(-4px);
+    }
+    .pb2-card:hover .pb2-card-icon {
+      transform: scale(1.1) rotate(-6deg);
+    }
+
+    .pb2-card-visual {
+      position: relative;
+      aspect-ratio: 1 / 0.78;
+      padding: 18px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .pb2-card-visual::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 78% 22%, rgba(255,255,255,.18), transparent 55%);
+      pointer-events: none;
+    }
+
+    .pb2-card-icon {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      font-size: 54px;
+      opacity: .5;
+      line-height: 1;
+      transition: transform .35s ease;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,.22));
+    }
+
+    .pb2-card-stat {
+      position: relative;
+      z-index: 2;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -.5px;
+      line-height: 1.1;
+      text-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+
+    /* 블록 ① 성적 상승의 비밀 — 4종 그라데이션 */
+    .pb2-v-a1 { background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%); }
+    .pb2-v-a2 { background: linear-gradient(135deg, #2563ae 0%, #3b82d4 100%); }
+    .pb2-v-a3 { background: linear-gradient(135deg, #0ea5a1 0%, #14b8a6 100%); }
+    .pb2-v-a4 { background: linear-gradient(135deg, #ea580c 0%, #f97316 100%); }
+
+    /* 블록 ② 재수생의 조건 — 4종 그라데이션 */
+    .pb2-v-b1 { background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%); }
+    .pb2-v-b2 { background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%); }
+    .pb2-v-b3 { background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%); }
+    .pb2-v-b4 { background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); }
+
+    .pb2-card-body {
+      padding: 16px 18px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pb2-card-label {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -.2px;
+      color: var(--text-1);
+      line-height: 1.4;
+    }
+
+    .pb2-card-desc {
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.65;
+    }
+
+    .pb2-footer {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 26px 28px 26px 32px;
+      background: linear-gradient(135deg, var(--blue-light) 0%, #F4F8FF 100%);
+      border-left: 4px solid var(--blue);
+      border-radius: 14px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    .pb2-footer::before {
+      content: '“';
+      position: absolute;
+      top: -8px;
+      left: 18px;
+      font-family: Georgia, serif;
+      font-size: 64px;
+      line-height: 1;
+      color: var(--blue);
+      opacity: .18;
+      pointer-events: none;
+    }
+
+    .pb2-teaser {
+      font-size: 16px;
+      color: var(--text-1);
+      line-height: 1.65;
+      font-weight: 500;
+      letter-spacing: -.2px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .pb2-teaser strong {
+      color: var(--blue);
+      font-weight: 800;
+    }
+
+    .pb2-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px 24px;
+      border-radius: 100px;
+      transition: background .15s, transform .15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pb2-btn:hover { background: #0d3c8c; transform: translateY(-1px); }
+
+    @media (max-width: 900px) {
+      .pb2-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .pb2-title { font-size: 24px; }
+      .pb2-card-visual { aspect-ratio: 1/0.65; }
+      .pb2-card-icon { font-size: 44px; }
+    }
+
+    @media (max-width: 560px) {
+      .promo-v2 { gap: 32px; margin-top: 28px; }
+      .pb2-head { margin-bottom: 18px; }
+      .pb2-title { font-size: 20px; letter-spacing: -.5px; }
+      .pb2-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .pb2-card-visual { aspect-ratio: 1/0.7; padding: 14px; }
+      .pb2-card-icon { font-size: 38px; top: 10px; right: 12px; }
+      .pb2-card-stat { font-size: 19px; }
+      .pb2-card-body { padding: 14px 14px 16px; gap: 6px; }
+      .pb2-card-label { font-size: 13.5px; }
+      .pb2-card-desc { font-size: 12px; }
+      .pb2-footer { flex-direction: column; align-items: flex-start; padding: 22px 20px 22px 24px; gap: 16px; }
+      .pb2-teaser { font-size: 14.5px; }
+    }
+
+    /* ════════════════════════════════════════
+       JINHAK Daily Brief — 2단 브리핑 박스
+    ════════════════════════════════════════ */
+    .brief-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 26px 28px 26px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.07);
+      margin-top: 20px;
+    }
+
+    .brief-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 22px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brief-head-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .brief-title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -.5px;
+      color: var(--text-1);
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    .brief-sub {
+      font-size: 14px;
+      color: var(--text-3);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .brief-more {
+      font-size: 13px;
+      color: var(--text-3);
+      font-weight: 500;
+      white-space: nowrap;
+      transition: color .12s;
+    }
+    .brief-more:hover { color: var(--blue); }
+
+    .brief-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .brief-col {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .brief-col-head {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-1);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brief-brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      line-height: 1;
+    }
+
+    .brief-brand-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      border-radius: 50%;
+      letter-spacing: -.5px;
+    }
+    .brief-brand-logo-gold {
+      background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+    }
+    .brief-brand-logo-blue {
+      background: var(--blue);
+    }
+
+    .brief-brand-name {
+      font-weight: 800;
+      color: var(--text-1);
+      letter-spacing: -.2px;
+    }
+
+    .brief-brand-sep {
+      width: 1px;
+      height: 10px;
+      background: var(--border);
+      margin: 0 3px;
+    }
+
+    .brief-brand-desc {
+      color: var(--text-2);
+      font-weight: 500;
+    }
+
+    .brief-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+      counter-reset: brief-counter;
+    }
+
+    .brief-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      counter-increment: brief-counter;
+    }
+
+    .brief-list li::before {
+      content: counter(brief-counter);
+      color: var(--blue);
+      font-weight: 900;
+      font-size: 16px;
+      line-height: 1.35;
+      flex-shrink: 0;
+      min-width: 15px;
+      letter-spacing: -.3px;
+    }
+
+    .brief-list li a,
+    .brief-list-item {
+      flex: 1;
+      min-width: 0;
+      text-decoration: none;
+      color: var(--text-1);
+      display: block;
+      transition: color .12s;
+      cursor: pointer;
+    }
+
+    .brief-list-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: -.2px;
+      color: var(--text-1);
+      transition: color .12s;
+    }
+
+    .brief-list-sub {
+      font-size: 12.5px;
+      color: var(--text-3);
+      line-height: 1.5;
+      margin-top: 3px;
+      font-weight: 400;
+    }
+
+    .brief-list li a:hover .brief-list-title,
+    .brief-list-item:hover .brief-list-title { color: var(--blue); }
+
+    @media (max-width: 767px) {
+      .brief-box { padding: 22px 20px 22px; }
+      .brief-title { font-size: 19px; }
+      .brief-grid { grid-template-columns: 1fr; gap: 12px; }
+      .brief-col { padding: 18px 18px 20px; }
+    }
+
+    @media (max-width: 480px) {
+      .brief-box { padding: 18px 14px 18px; }
+      .brief-title { font-size: 17px; }
+    }
+
+    /* ════════════════════════════════════════
+       지난 시즌 아카이브
+    ════════════════════════════════════════ */
+    .archive-section {
+      margin-top: 56px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+    }
+
+    .archive-head {
+      margin-bottom: 26px;
+    }
+
+    .archive-title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -.5px;
+      color: var(--text-1);
+      line-height: 1.2;
+      margin: 0 0 6px;
+    }
+
+    .archive-sub {
+      font-size: 14px;
+      color: var(--text-3);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .archive-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      cursor: pointer;
+      color: inherit;
+      text-decoration: none;
+      transition: transform .22s ease;
+    }
+
+    .archive-card:hover { transform: translateY(-3px); }
+
+    .archive-card:hover .archive-card-img {
+      box-shadow: 0 14px 28px rgba(0,0,0,.14);
+    }
+
+    .archive-card:hover .archive-card-title { color: var(--blue); }
+
+    .archive-card:hover .archive-card-deco {
+      transform: scale(1.08) rotate(-4deg);
+    }
+
+    .archive-card-img {
+      position: relative;
+      aspect-ratio: 16/9;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: box-shadow .22s ease;
+    }
+
+    .archive-card-img::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 75% 25%, rgba(255,255,255,.18), transparent 55%);
+      pointer-events: none;
+    }
+
+    .archive-card-deco {
+      font-size: 76px;
+      opacity: .5;
+      line-height: 1;
+      transition: transform .35s ease;
+      filter: drop-shadow(0 4px 14px rgba(0,0,0,.22));
+    }
+
+    .archive-card-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.45;
+      color: var(--text-1);
+      letter-spacing: -.3px;
+      transition: color .12s;
+    }
+
+    .archive-card-date {
+      font-size: 13px;
+      color: var(--text-3);
+      font-weight: 500;
+    }
+
+    /* 1023 이하: 세로 1개 배열 */
+    @media (max-width: 1023px) {
+      .archive-grid { grid-template-columns: 1fr; gap: 20px; }
+      .archive-card-deco { font-size: 64px; }
+    }
+
+    @media (max-width: 560px) {
+      .archive-section { margin-top: 36px; padding-top: 28px; }
+      .archive-title { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="site-header">
+  <div class="nav-inner">
+    <a href="webzine_main.html" class="logo" aria-label="진학사 홈">
+      <img src="data:image/png;base64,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0p8zAABFQWlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4KPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNS42LWMxMzggNzkuMTU5ODI0LCAyMDE2LzA5LzE0LTAxOjA5OjAxICAgICAgICAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIgogICAgICAgICAgICB4bWxuczpzdEV2dD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlRXZlbnQjIgogICAgICAgICAgICB4bWxuczpzdFJlZj0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlUmVmIyIKICAgICAgICAgICAgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIgogICAgICAgICAgICB4bWxuczpwaG90b3Nob3A9Imh0dHA6Ly9ucy5hZG9iZS5jb20vcGhvdG9zaG9wLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIgogICAgICAgICAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyI+CiAgICAgICAgIDx4bXA6Q3JlYXRvclRvb2w+QWRvYmUgUGhvdG9zaG9wIENDIDIwMTcgKFdpbmRvd3MpPC94bXA6Q3JlYXRvclRvb2w+CiAgICAgICAgIDx4bXA6Q3JlYXRlRGF0ZT4yMDE2LTAzLTMwVDE3OjQwOjEwKzA5OjAwPC94bXA6Q3JlYXRlRGF0ZT4KICAgICAgICAgPHhtcDpNZXRhZGF0YURhdGU+MjAxOC0wNS0wMlQwOTo0MjoyMyswOTowMDwveG1wOk1ldGFkYXRhRGF0ZT4KICAgICAgICAgPHhtcDpNb2RpZnlEYXRlPjIwMTgtMDUtMDJUMDk6NDI6MjMrMDk6MDA8L3htcDpNb2RpZnlEYXRlPgogICAgICAgICA8eG1wTU06SW5zdGFuY2VJRD54bXAuaWlkOmRmZDIyNTg5LTExZjYtNmE0Ny05Y2E0LWNmODNiODAwN2ZiZjwveG1wTU06SW5zdGFuY2VJRD4KICAgICAgICAgPHhtcE1NOkRvY3VtZW50SUQ+YWRvYmU6ZG9jaWQ6cGhvdG9zaG9wOmE2MmYxMDgzLTRkYTEtMTFlOC05YTQyLWEzNzkwYTkyM2RhMjwveG1wTU06RG9jdW1lbnRJRD4KICAgICAgICAgPHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD54bXAuZGlkOjU2OTUzN2QyLTQyMTMtNDY5OC05ZTc3LTk5MjJlOWMwNTY2NDwveG1wTU06T3JpZ2luYWxEb2N1bWVudElEPgogICAgICAgICA8eG1wTU06SGlzdG9yeT4KICAgICAgICAgICAgPHJkZjpTZXE+CiAgICAgICAgICAgICAgIDxyZGY6bGkgcmRmOnBhcnNlVHlwZT0iUmVzb3VyY2UiPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6YWN0aW9uPmNyZWF0ZWQ8L3N0RXZ0OmFjdGlvbj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0Omluc3RhbmNlSUQ+eG1wLmlpZDo1Njk1MzdkMi00MjEzLTQ2OTgtOWU3Ny05OTIyZTljMDU2NjQ8L3N0RXZ0Omluc3RhbmNlSUQ+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDp3aGVuPjIwMTYtMDMtMzBUMTc6NDA6MTArMDk6MDA8L3N0RXZ0OndoZW4+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDpzb2Z0d2FyZUFnZW50PkFkb2JlIFBob3Rvc2hvcCBDQyAyMDE1IChNYWNpbnRvc2gpPC9zdEV2dDpzb2Z0d2FyZUFnZW50PgogICAgICAgICAgICAgICA8L3JkZjpsaT4KICAgICAgICAgICAgICAgPHJkZjpsaSByZGY6cGFyc2VUeXBlPSJSZXNvdXJjZSI+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDphY3Rpb24+c2F2ZWQ8L3N0RXZ0OmFjdGlvbj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0Omluc3RhbmNlSUQ+eG1wLmlpZDo3YjU5Y2ZjOS1iY2ZjLTRiZDUtOWNmYS0xNTFmZjE2Yjc2NDc8L3N0RXZ0Omluc3RhbmNlSUQ+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDp3aGVuPjIwMTYtMDMtMzBUMTc6NDA6MTArMDk6MDA8L3N0RXZ0OndoZW4+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDpzb2Z0d2FyZUFnZW50PkFkb2JlIFBob3Rvc2hvcCBDQyAyMDE1IChNYWNpbnRvc2gpPC9zdEV2dDpzb2Z0d2FyZUFnZW50PgogICAgICAgICAgICAgICAgICA8c3RFdnQ6Y2hhbmdlZD4vPC9zdEV2dDpjaGFuZ2VkPgogICAgICAgICAgICAgICA8L3JkZjpsaT4KICAgICAgICAgICAgICAgPHJkZjpsaSByZGY6cGFyc2VUeXBlPSJSZXNvdXJjZSI+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDphY3Rpb24+c2F2ZWQ8L3N0RXZ0OmFjdGlvbj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0Omluc3RhbmNlSUQ+eG1wLmlpZDo3YTBkZjkyYy1kMWRjLTRhODMtYjFkYi03MzFlMzlhZDViYzU8L3N0RXZ0Omluc3RhbmNlSUQ+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDp3aGVuPjIwMTctMTItMjdUMTU6MTA6MjkrMDk6MDA8L3N0RXZ0OndoZW4+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDpzb2Z0d2FyZUFnZW50PkFkb2JlIFBob3Rvc2hvcCBDQyAyMDE3IChNYWNpbnRvc2gpPC9zdEV2dDpzb2Z0d2FyZUFnZW50PgogICAgICAgICAgICAgICAgICA8c3RFdnQ6Y2hhbmdlZD4vPC9zdEV2dDpjaGFuZ2VkPgogICAgICAgICAgICAgICA8L3JkZjpsaT4KICAgICAgICAgICAgICAgPHJkZjpsaSByZGY6cGFyc2VUeXBlPSJSZXNvdXJjZSI+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDphY3Rpb24+Y29udmVydGVkPC9zdEV2dDphY3Rpb24+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDpwYXJhbWV0ZXJzPmZyb20gaW1hZ2UvanBlZyB0byBpbWFnZS9wbmc8L3N0RXZ0OnBhcmFtZXRlcnM+CiAgICAgICAgICAgICAgIDwvcmRmOmxpPgogICAgICAgICAgICAgICA8cmRmOmxpIHJkZjpwYXJzZVR5cGU9IlJlc291cmNlIj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OmFjdGlvbj5kZXJpdmVkPC9zdEV2dDphY3Rpb24+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDpwYXJhbWV0ZXJzPmNvbnZlcnRlZCBmcm9tIGltYWdlL2pwZWcgdG8gaW1hZ2UvcG5nPC9zdEV2dDpwYXJhbWV0ZXJzPgogICAgICAgICAgICAgICA8L3JkZjpsaT4KICAgICAgICAgICAgICAgPHJkZjpsaSByZGY6cGFyc2VUeXBlPSJSZXNvdXJjZSI+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDphY3Rpb24+c2F2ZWQ8L3N0RXZ0OmFjdGlvbj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0Omluc3RhbmNlSUQ+eG1wLmlpZDowODM4MTE0NS0yYWU1LTQ3NDgtYjIwNi00MTBlYTUwY2M5ZmU8L3N0RXZ0Omluc3RhbmNlSUQ+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDp3aGVuPjIwMTctMTItMjdUMTU6MTA6MjkrMDk6MDA8L3N0RXZ0OndoZW4+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDpzb2Z0d2FyZUFnZW50PkFkb2JlIFBob3Rvc2hvcCBDQyAyMDE3IChNYWNpbnRvc2gpPC9zdEV2dDpzb2Z0d2FyZUFnZW50PgogICAgICAgICAgICAgICAgICA8c3RFdnQ6Y2hhbmdlZD4vPC9zdEV2dDpjaGFuZ2VkPgogICAgICAgICAgICAgICA8L3JkZjpsaT4KICAgICAgICAgICAgICAgPHJkZjpsaSByZGY6cGFyc2VUeXBlPSJSZXNvdXJjZSI+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDphY3Rpb24+c2F2ZWQ8L3N0RXZ0OmFjdGlvbj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0Omluc3RhbmNlSUQ+eG1wLmlpZDpkZmQyMjU4OS0xMWY2LTZhNDctOWNhNC1jZjgzYjgwMDdmYmY8L3N0RXZ0Omluc3RhbmNlSUQ+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDp3aGVuPjIwMTgtMDUtMDJUMDk6NDI6MjMrMDk6MDA8L3N0RXZ0OndoZW4+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDpzb2Z0d2FyZUFnZW50PkFkb2JlIFBob3Rvc2hvcCBDQyAyMDE3IChXaW5kb3dzKTwvc3RFdnQ6c29mdHdhcmVBZ2VudD4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OmNoYW5nZWQ+Lzwvc3RFdnQ6Y2hhbmdlZD4KICAgICAgICAgICAgICAgPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOlNlcT4KICAgICAgICAgPC94bXBNTTpIaXN0b3J5PgogICAgICAgICA8eG1wTU06RGVyaXZlZEZyb20gcmRmOnBhcnNlVHlwZT0iUmVzb3VyY2UiPgogICAgICAgICAgICA8c3RSZWY6aW5zdGFuY2VJRD54bXAuaWlkOjdhMGRmOTJjLWQxZGMtNGE4My1iMWRiLTczMWUzOWFkNWJjNTwvc3RSZWY6aW5zdGFuY2VJRD4KICAgICAgICAgICAgPHN0UmVmOmRvY3VtZW50SUQ+YWRvYmU6ZG9jaWQ6cGhvdG9zaG9wOmMzZDcyMDY5LTM2ZGMtMTE3OS1iMzkwLWM1YWY2NTI3OGNlOTwvc3RSZWY6ZG9jdW1lbnRJRD4KICAgICAgICAgICAgPHN0UmVmOm9yaWdpbmFsRG9jdW1lbnRJRD54bXAuZGlkOjU2OTUzN2QyLTQyMTMtNDY5OC05ZTc3LTk5MjJlOWMwNTY2NDwvc3RSZWY6b3JpZ2luYWxEb2N1bWVudElEPgogICAgICAgICA8L3htcE1NOkRlcml2ZWRGcm9tPgogICAgICAgICA8ZGM6Zm9ybWF0PmltYWdlL3BuZzwvZGM6Zm9ybWF0PgogICAgICAgICA8cGhvdG9zaG9wOkxlZ2FjeUlQVENEaWdlc3Q+MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDE8L3Bob3Rvc2hvcDpMZWdhY3lJUFRDRGlnZXN0PgogICAgICAgICA8cGhvdG9zaG9wOkNvbG9yTW9kZT4zPC9waG90b3Nob3A6Q29sb3JNb2RlPgogICAgICAgICA8cGhvdG9zaG9wOklDQ1Byb2ZpbGU+c1JHQiBJRUM2MTk2Ni0yLjE8L3Bob3Rvc2hvcDpJQ0NQcm9maWxlPgogICAgICAgICA8dGlmZjpJbWFnZVdpZHRoPjE0MTc8L3RpZmY6SW1hZ2VXaWR0aD4KICAgICAgICAgPHRpZmY6SW1hZ2VMZW5ndGg+NDcyPC90aWZmOkltYWdlTGVuZ3RoPgogICAgICAgICA8dGlmZjpCaXRzUGVyU2FtcGxlPgogICAgICAgICAgICA8cmRmOlNlcT4KICAgICAgICAgICAgICAgPHJkZjpsaT44PC9yZGY6bGk+CiAgICAgICAgICAgICAgIDxyZGY6bGk+ODwvcmRmOmxpPgogICAgICAgICAgICAgICA8cmRmOmxpPjg8L3JkZjpsaT4KICAgICAgICAgICAgPC9yZGY6U2VxPgogICAgICAgICA8L3RpZmY6Qml0c1BlclNhbXBsZT4KICAgICAgICAgPHRpZmY6UGhvdG9tZXRyaWNJbnRlcnByZXRhdGlvbj4yPC90aWZmOlBob3RvbWV0cmljSW50ZXJwcmV0YXRpb24+CiAgICAgICAgIDx0aWZmOk9yaWVudGF0aW9uPjE8L3RpZmY6T3JpZW50YXRpb24+CiAgICAgICAgIDx0aWZmOlNhbXBsZXNQZXJQaXhlbD4zPC90aWZmOlNhbXBsZXNQZXJQaXhlbD4KICAgICAgICAgPHRpZmY6WFJlc29sdXRpb24+MzAwMDAwMC8xMDAwMDwvdGlmZjpYUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6WVJlc29sdXRpb24+MzAwMDAwMC8xMDAwMDwvdGlmZjpZUmVzb2x1dGlvbj4KICAgICAgICAgPHRpZmY6UmVzb2x1dGlvblVuaXQ+MjwvdGlmZjpSZXNvbHV0aW9uVW5pdD4KICAgICAgICAgPGV4aWY6RXhpZlZlcnNpb24+MDIyMTwvZXhpZjpFeGlmVmVyc2lvbj4KICAgICAgICAgPGV4aWY6Q29sb3JTcGFjZT4xPC9leGlmOkNvbG9yU3BhY2U+CiAgICAgICAgIDxleGlmOlBpeGVsWERpbWVuc2lvbj4xNzA8L2V4aWY6UGl4ZWxYRGltZW5zaW9uPgogICAgICAgICA8ZXhpZjpQaXhlbFlEaW1lbnNpb24+NTc8L2V4aWY6UGl4ZWxZRGltZW5zaW9uPgogICAgICA8L3JkZjpEZXNjcmlwdGlvbj4KICAgPC9yZGY6UkRGPgo8L3g6eG1wbWV0YT4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAKPD94cGFja2V0IGVuZD0idyI/PgzBxMEAAAAgY0hSTQAAeiUAAICDAAD5/wAAgOkAAHUwAADqYAAAOpgAABdvkl/FRgAADS9JREFUeNrsnXl0VcUdxz9vSUhC9oSAIhVkUQFFhSDighZc0IMVay20rpWeVlpt3WipSrVWQbSt4NrSVtq6I9RdqniwggUBCcomi4CgQBCBLJDl5b3XP2YeubnM3HvnvReMcL/n5CRvMnfu3Jnv/Lb5zX2BeDyODx9tHUF/CHz4RPXhI00IJ/4IXDTRH43DBXuz6Fxcy7r7nye7uBZ25kLQ1QS8ACgEnjuofe250peohy3y6vhiQxkXPjIM2jdAdgTiAberRgHPAr/3Vb+Pg4NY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" alt="진학사" width="120" height="37" style="display:block;">
+    </a>
+    <ul class="nav-links">
+      <li><a href="webzine_detail.html" class="on">1등급의 알고리즘</a></li>
+      <li><a href="webzine_detail_2.html">내신 성적 상승의 비밀</a></li>
+      <li><a href="webzine_detail_3.html">성적을 바꾼 재수생의 조건</a></li>
+    </ul>
+    <button class="hamburger" id="hamburgerBtn" aria-label="메뉴 열기">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <nav class="mobile-nav" id="mobileNav">
+    <a href="webzine_detail.html" class="on">1등급의 알고리즘</a>
+    <a href="webzine_detail_2.html">내신 성적 상승의 비밀</a>
+    <a href="webzine_detail_3.html">성적을 바꾼 재수생의 조건</a>
+  </nav>
+</header>
+
+<!-- PAGE -->
+<div class="page-wrap">
+
+  <!-- HERO CARD -->
+  <div class="hero-card" id="heroCard">
+
+    <!-- 왼쪽: 다크 블루 그라데이션 + 대형 이모지 장식 -->
+    <div class="hc-left" id="heroLeft">
+      <div class="hc-bg-deco" id="heroBgDeco">📊</div>
+      <div class="hc-overlay">
+        <span class="hc-eyebrow" id="heroEyebrow">이 주의 콘텐츠</span>
+        <h1 class="hc-title" id="heroTitle">1등급의<br>알고리즘</h1>
+        <p class="hc-sub" id="heroSub">상위 4%가 공부하는 방식, 지금 공개합니다</p>
+      </div>
+    </div>
+
+    <!-- 오른쪽: 미리보기 (width 0 → 45% 슬라이드인) -->
+    <div class="hc-right">
+      <div class="hc-right-inner">
+        <p class="hc-intro" id="heroIntro">
+          1등급 학생의 <strong>25.2%</strong>는 공부할 때 스마트폰을 다른 방에 둡니다. 하위권은 같은 시간도 40%를 허비하지만, 상위권은 그 시간을 밀도로 채웁니다.
+          환경 설계, 메타인지, 오답 루틴까지 — <a href="webzine_detail.html">1등급이 다른 진짜 이유 5가지</a>를 확인해보세요.
+        </p>
+        <p class="hc-qhead" id="heroQuestion">Q. 같은 시간을 공부해도 왜 성적이 다를까요?</p>
+        <div class="hc-thumb-wrap">
+          <div class="hc-thumb-img" id="heroThumb">📈</div>
+          <a href="webzine_detail.html" class="hc-read-btn" id="heroReadBtn">이어서 보기</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <!-- /HERO CARD -->
+
+  <!-- JINHAK Daily Brief -->
+  <section class="brief-box">
+    <div class="brief-head">
+      <div class="brief-head-left">
+        <h2 class="brief-title">지금 많이 보는 콘텐츠</h2>
+        <p class="brief-sub">수험생이 주목하는 오늘의 입시 이야기</p>
+      </div>
+    </div>
+    <div class="brief-grid">
+
+      <!-- ① 전문가 심층분석 -->
+      <div class="brief-col">
+        <div class="brief-col-head">성적을 바꾼 공부법</div>
+        <ul class="brief-list">
+          <li>
+            <a href="webzine_detail.html">
+              <div class="brief-list-title">1등급의 알고리즘</div>
+              <div class="brief-list-sub">상위 4%가 공부하는 방식, 데이터로 공개</div>
+            </a>
+          </li>
+          <li>
+            <a href="webzine_detail_2.html">
+              <div class="brief-list-title">내신 성적 상승의 비밀</div>
+              <div class="brief-list-sub">성적이 오른 고3 1,061명의 공통 변화</div>
+            </a>
+          </li>
+          <li>
+            <a href="webzine_detail_3.html">
+              <div class="brief-list-title">성적을 바꾼 재수생의 조건</div>
+              <div class="brief-list-sub">재수 후 성적을 올린 842명의 생활 재설계</div>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- ② 진학닷컴 입시전략 -->
+      <div class="brief-col">
+        <div class="brief-col-head">합격을 만드는 입시전략</div>
+        <ul class="brief-list">
+          <li>
+            <div class="brief-list-item">
+              <div class="brief-list-title">2026 수시 지원 전략 가이드</div>
+              <div class="brief-list-sub">올해 입시의 변화와 대응 로드맵</div>
+            </div>
+          </li>
+          <li>
+            <div class="brief-list-item">
+              <div class="brief-list-title">내신 등급별 맞춤 대학 매칭</div>
+              <div class="brief-list-sub">내 등급으로 지원 가능한 학교 한눈에</div>
+            </div>
+          </li>
+          <li>
+            <div class="brief-list-item">
+              <div class="brief-list-title">정시·수시 비중, 지금 결정하는 법</div>
+              <div class="brief-list-sub">고3이 놓치지 말아야 할 판단 기준</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 콘텐츠 홍보 섹션 -->
+  <div class="promo-v2">
+
+    <!-- ① (동적으로 할당됨) -->
+    <section id="promoSlot1">
+      <div class="pb2-head">
+        <div class="pb2-head-left">
+          <span class="pb2-eyebrow">Vol. 02 · 내신전략</span>
+          <h2 class="pb2-title">성적 상승의 비밀</h2>
+          <p class="pb2-sub">내신 향상을 경험한 고3 1,061명의 공통된 변화</p>
+        </div>
+      </div>
+      <div class="pb2-grid">
+        <a href="webzine_detail_2.html" class="pb2-card">
+          <div class="pb2-card-visual pb2-v-a1">
+            <div class="pb2-card-icon">🎯</div>
+            <div class="pb2-card-stat">31%</div>
+          </div>
+          <div class="pb2-card-body">
+            <div class="pb2-card-label">성적 상승 계기 1위<br>'목표 대학 설정'</div>
+            <div class="pb2-card-desc">막연한 의지가 아닌, 구체적인 목적지가 생겼을 때 공부 태도가 달라졌다.</div>
+          </div>
+        </a>
+        <a href="webzine_detail_2.html" class="pb2-card">
+          <div class="pb2-card-visual pb2-v-a2">
+            <div class="pb2-card-icon">📅</div>
+            <div class="pb2-card-stat">64.8% → 22.8%</div>
+          </div>
+          <div class="pb2-card-body">
+            <div class="pb2-card-label">벼락치기 탈출,<br>당일 복습으로 전환</div>
+            <div class="pb2-card-desc">시험 직전 몰아치던 복습을 당일로 앞당겼을 때 성적이 달라졌다.</div>
+          </div>
+        </a>
+        <a href="webzine_detail_2.html" class="pb2-card">
+          <div class="pb2-card-visual pb2-v-a3">
+            <div class="pb2-card-icon">📚</div>
+            <div class="pb2-card-stat">53.8% → 16%</div>
+          </div>
+          <div class="pb2-card-body">
+            <div class="pb2-card-label">강의 의존 끊고<br>자습 중심으로 역전</div>
+            <div class="pb2-card-desc">강의가 정보를 전달하면, 실력은 스스로 소화하는 자습이 만든다.</div>
+          </div>
+        </a>
+        <a href="webzine_detail_2.html" class="pb2-card">
+          <div class="pb2-card-visual pb2-v-a4">
+            <div class="pb2-card-icon">✏️</div>
+            <div class="pb2-card-stat">8% → 67.9%</div>
+          </div>
+          <div class="pb2-card-body">
+            <div class="pb2-card-label">틀린 문제<br>분석 후 재풀이</div>
+            <div class="pb2-card-desc">오답을 확인하고 넘기는 것과 다시 푸는 것 사이에 성적이라는 결과가 있다.</div>
+          </div>
+        </a>
+      </div>
+      <div class="pb2-footer">
+        <p class="pb2-teaser">성적 향상은 지능의 변화가 아닌 <strong>습관의 교정</strong>에서 시작됩니다. 공부량만 늘리기보다 '나의 학습 방식이 얼마나 능동적인가'를 먼저 점검하세요.</p>
+        <a href="webzine_detail_2.html" class="pb2-btn">더 자세히 보기 →</a>
+      </div>
+    </section>
+
+    <!-- ② (동적으로 할당됨) -->
+    <section id="promoSlot2">
+      <div class="pb2-head">
+        <div class="pb2-head-left">
+          <span class="pb2-eyebrow">Vol. 03 · 재수전략</span>
+          <h2 class="pb2-title">성적을 바꾼 재수생의 조건</h2>
+          <p class="pb2-sub">재수 후 성적을 올린 842명의 생활 재설계</p>
+        </div>
+      </div>
+      <div class="pb2-grid">
+        <a href="webzine_detail_3.html" class="pb2-card">
+          <div class="pb2-card-visual pb2-v-b1">
+            <div class="pb2-card-icon">📖</div>
+            <div class="pb2-card-stat">55.6%</div>
+          </div>
+          <div class="pb2-card-body">
+            <div class="pb2-card-label">성적 상승 1등 공신<br>'절대적 학습량 증가'</div>
+            <div class="pb2-card-desc">비법보다 압도적인 공부량이 먼저다. 방법과 환경도 공부량이 없으면 의미 없다.</div>
+          </div>
+        </a>
+        <a href="webzine_detail_3.html" class="pb2-card">
+          <div class="pb2-card-visual pb2-v-b2">
+            <div class="pb2-card-icon">🏫</div>
+            <div class="pb2-card-stat">75.3%</div>
+          </div>
+          <div class="pb2-card-body">
+            <div class="pb2-card-label">자유 대신<br>관리형 환경 선택</div>
+            <div class="pb2-card-desc">의지는 무너지지만 구조는 무너지지 않는다. 4명 중 3명이 관리형 학원을 선택했다.</div>
+          </div>
+        </a>
+        <a href="webzine_detail_3.html" class="pb2-card">
+          <div class="pb2-card-visual pb2-v-b3">
+            <div class="pb2-card-icon">📵</div>
+            <div class="pb2-card-stat">83.7%</div>
+          </div>
+          <div class="pb2-card-body">
+            <div class="pb2-card-label">인간관계 차단·최소화<br>일상 완전 재설계</div>
+            <div class="pb2-card-desc">성적을 올린 건 더 열심히 한 게 아니라, 방해 요소를 먼저 제거한 것이었다.</div>
+          </div>
+        </a>
+        <a href="webzine_detail_3.html" class="pb2-card">
+          <div class="pb2-card-visual pb2-v-b4">
+            <div class="pb2-card-icon">📝</div>
+            <div class="pb2-card-stat">61.9%</div>
+          </div>
+          <div class="pb2-card-body">
+            <div class="pb2-card-label">강의보다 자습<br>비중을 높였다</div>
+            <div class="pb2-card-desc">강의 수를 늘리는 대신 자습의 밀도를 높인 것이 성적 상승의 실질적 동력이었다.</div>
+          </div>
+        </a>
+      </div>
+      <div class="pb2-footer">
+        <p class="pb2-teaser">재수는 같은 공부를 1년 더 하는 선택이 아니라, <strong>생활 전체를 다시 짜는 선택</strong>입니다. 이 각오 없이는 버티기 어렵습니다.</p>
+        <a href="webzine_detail_3.html" class="pb2-btn">더 자세히 보기 →</a>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 지난 시즌 아카이브 -->
+  <section class="archive-section">
+    <div class="archive-head">
+      <h2 class="archive-title">지난 시즌 콘텐츠</h2>
+      <p class="archive-sub">놓치기 아까운 콘텐츠를 다시 만나보세요</p>
+    </div>
+    <div class="archive-grid">
+
+      <a href="webzine_detail.html" class="archive-card">
+        <div class="archive-card-img" style="background: linear-gradient(135deg, #0d1b35 0%, #1c3f7a 50%, #2563ae 100%);">
+          <span class="archive-card-deco">📊</span>
+        </div>
+        <div class="archive-card-title">1등급의 알고리즘</div>
+        <div class="archive-card-date">2026.02.18</div>
+      </a>
+
+      <a href="webzine_detail_2.html" class="archive-card">
+        <div class="archive-card-img" style="background: linear-gradient(135deg, #1a2a4a 0%, #2d4a8a 40%, #3d6ac0 70%, #5584d4 100%);">
+          <span class="archive-card-deco">📈</span>
+        </div>
+        <div class="archive-card-title">내신 성적 상승의 비밀</div>
+        <div class="archive-card-date">2026.02.04</div>
+      </a>
+
+      <a href="webzine_detail_3.html" class="archive-card">
+        <div class="archive-card-img" style="background: linear-gradient(135deg, #1a3a2a 0%, #2d6a4a 40%, #3d8a60 70%, #55a476 100%);">
+          <span class="archive-card-deco">🌱</span>
+        </div>
+        <div class="archive-card-title">성적을 바꾼 재수생의 조건</div>
+        <div class="archive-card-date">2026.01.21</div>
+      </a>
+
+    </div>
+  </section>
+
+</div>
+
+<!-- JINHAK FOOTER -->
+<footer class="jinhak-footer">
+  <div class="jinhak-footer-top">
+    <a href="#">회사소개</a>
+    <a href="#">이용약관</a>
+    <a href="#" class="privacy">개인정보처리방침</a>
+    <a href="#">청소년보호정책</a>
+    <a href="#">기사배열기본방침</a>
+    <a href="#">광고안내</a>
+  </div>
+  <div class="jinhak-footer-body">
+    <div class="jinhak-footer-info">
+      <span>(주)진학사</span>
+      <span>대표번호 1544-7715</span>
+      <span>사업자번호 : 101-81-57765</span>
+      <span>통신판매업 신고번호 : 2002-00342호</span>
+      <span>FAX : 02-735-8432</span>
+    </div>
+  </div>
+  <div class="jinhak-footer-bottom">
+    <div class="jinhak-footer-left">
+      <span class="jinhak-footer-copy">Copyright(c) JINHAK Corp. All Rights Reserved</span>
+      <a href="mailto:jinhak@jinhak.com" class="jinhak-footer-email">jinhak@jinhak.com</a>
+      <div class="jinhak-footer-sns">
+        <a href="#" class="sns-icon" aria-label="블로그">B</a>
+        <a href="#" class="sns-icon" aria-label="유튜브">▶</a>
+        <a href="#" class="sns-icon" aria-label="페이스북">f</a>
+        <a href="#" class="sns-icon" aria-label="인스타그램">◎</a>
+      </div>
+    </div>
+    <div class="jinhak-footer-right">
+      <span class="cert-badge">개인정보보호 우수사이트</span>
+      <span class="cert-badge">청소년보호책임자 인증</span>
+      <span class="cert-badge">정보보호관리체계 인증</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  /* ── 3개 콘텐츠 데이터 ── */
+  var ARTICLES = [
+    {
+      id: 'algo',
+      url: 'webzine_detail.html',
+      eyebrow: 'Vol. 01 · 학습전략',
+      heroDeco: '📊',
+      heroTitle: '1등급의<br>알고리즘',
+      heroSub: '상위 4%가 공부하는 방식, 지금 공개합니다',
+      heroGradient: 'linear-gradient(135deg, #0d1b35 0%, #1c3f7a 50%, #2563ae 100%)',
+      heroIntro: '1등급 학생의 <strong>25.2%</strong>는 공부할 때 스마트폰을 다른 방에 둡니다. 하위권은 같은 시간도 40%를 허비하지만, 상위권은 그 시간을 밀도로 채웁니다. 환경 설계, 메타인지, 오답 루틴까지 — <a href="webzine_detail.html">1등급이 다른 진짜 이유 5가지</a>를 확인해보세요.',
+      heroQuestion: 'Q. 같은 시간을 공부해도 왜 성적이 다를까요?',
+      heroThumb: '📈',
+      rankTitle: '1등급의 알고리즘 — 스마트폰 차단, 시간 계획, 복습 루틴의 공통 패턴',
+      rankTag: '# 학습전략',
+      promoTitle: '1등급의 알고리즘',
+      promoSub: '상위 4% 학생의 공통 학습 패턴을 데이터로 분석했습니다',
+      promoCards: [
+        { gradient: 'linear-gradient(135deg, #667EEA 0%, #764BA2 100%)', icon: '📵', stat: '25.2%', label: '공부할 때 스마트폰을<br>다른 방에 둔다', desc: '1등급은 의지 대신 환경을 바꾼다. 방해 요소를 물리적으로 차단했다.' },
+        { gradient: 'linear-gradient(135deg, #2563ae 0%, #3b82d4 100%)', icon: '⏱️', stat: '3배 차이', label: '하루 4시간 이상<br>비학습 폰 사용 격차', desc: '1등급 12.2% vs 하위권 39.6%. 같은 시간이지만 쓰는 밀도가 다르다.' },
+        { gradient: 'linear-gradient(135deg, #0ea5a1 0%, #14b8a6 100%)', icon: '🧠', stat: '설명 가능', label: '이해의 기준이<br>"설명할 수 있을 때"', desc: '읽었으니까 안다는 착각 대신, 남에게 설명할 수 있을 때까지 파고든다.' },
+        { gradient: 'linear-gradient(135deg, #ea580c 0%, #f97316 100%)', icon: '✍️', stat: '당일 복습', label: '벼락치기 대신<br>당일·이틀 내 복습', desc: '복습은 의지가 아닌 루틴이다. 배운 날 다시 본다는 원칙이 성적을 만든다.' }
+      ],
+      promoTeaser: '공부의 차이는 시간이 아닌 <strong>환경 설계</strong>에서 시작됩니다. 의지에 기대지 말고, 유혹을 먼저 제거하세요.'
+    },
+    {
+      id: 'secret',
+      url: 'webzine_detail_2.html',
+      eyebrow: 'Vol. 02 · 내신전략',
+      heroDeco: '📈',
+      heroTitle: '성적 상승의<br>비밀',
+      heroSub: '성적이 오른 학생들은 무엇을 바꿨나',
+      heroGradient: 'linear-gradient(135deg, #1a2a4a 0%, #2d4a8a 40%, #3d6ac0 70%, #5584d4 100%)',
+      heroIntro: '성적이 오른 학생의 <strong>31%</strong>는 목표 대학을 정한 직후 변곡점을 맞았습니다. 벼락치기 64.8%는 22.8%로 줄고, 당일 복습은 48.5%로 올라갔죠. 내신을 끌어올린 1,061명의 공통 변화 — <a href="webzine_detail_2.html">성적이 오른 순간의 4가지 전환</a>을 확인해보세요.',
+      heroQuestion: 'Q. 성적이 오른 학생들은 무엇을 바꿨을까요?',
+      heroThumb: '🎯',
+      rankTitle: '성적 상승의 비밀 — 목표 설정부터 오답노트까지, 성적이 달라진 이유',
+      rankTag: '# 내신관리',
+      promoTitle: '성적 상승의 비밀',
+      promoSub: '내신 향상을 경험한 고3 1,061명의 공통된 변화',
+      promoCards: [
+        { gradient: 'linear-gradient(135deg, #667EEA 0%, #764BA2 100%)', icon: '🎯', stat: '31%', label: '성적 상승 계기 1위<br>\'목표 대학 설정\'', desc: '막연한 의지가 아닌, 구체적인 목적지가 생겼을 때 공부 태도가 달라졌다.' },
+        { gradient: 'linear-gradient(135deg, #2563ae 0%, #3b82d4 100%)', icon: '📅', stat: '64.8% → 22.8%', label: '벼락치기 탈출,<br>당일 복습으로 전환', desc: '시험 직전 몰아치던 복습을 당일로 앞당겼을 때 성적이 달라졌다.' },
+        { gradient: 'linear-gradient(135deg, #0ea5a1 0%, #14b8a6 100%)', icon: '📚', stat: '53.8% → 16%', label: '강의 의존 끊고<br>자습 중심으로 역전', desc: '강의가 정보를 전달하면, 실력은 스스로 소화하는 자습이 만든다.' },
+        { gradient: 'linear-gradient(135deg, #ea580c 0%, #f97316 100%)', icon: '✏️', stat: '8% → 67.9%', label: '틀린 문제<br>분석 후 재풀이', desc: '오답을 확인하고 넘기는 것과 다시 푸는 것 사이에 성적이라는 결과가 있다.' }
+      ],
+      promoTeaser: '성적 향상은 지능의 변화가 아닌 <strong>습관의 교정</strong>에서 시작됩니다. 공부량만 늘리기보다 \'나의 학습 방식이 얼마나 능동적인가\'를 먼저 점검하세요.'
+    },
+    {
+      id: 'rewind',
+      url: 'webzine_detail_3.html',
+      eyebrow: 'Vol. 03 · 재수전략',
+      heroDeco: '🌱',
+      heroTitle: '인생을 다시<br>짤 각오',
+      heroSub: '성적을 바꾼 재수생의 조건',
+      heroGradient: 'linear-gradient(135deg, #1a3a2a 0%, #2d6a4a 40%, #3d8a60 70%, #55a476 100%)',
+      heroIntro: '재수생 842명 중 <strong>61.9%</strong>가 강의 대신 자습의 밀도를 높였고, <strong>83.7%</strong>는 인간관계를 최소화했습니다. 성적 상승 1등 공신은 절대적 학습량의 증가 55.6%. 재수는 같은 공부를 한 번 더가 아니라 — <a href="webzine_detail_3.html">생활 전체를 다시 짜는 각오</a>에서 시작됩니다.',
+      heroQuestion: 'Q. 성적을 바꾼 재수생은 무엇이 달랐을까요?',
+      heroThumb: '🏫',
+      rankTitle: '성적을 바꾼 재수생의 조건 — 집중 환경 재설계와 루틴 정착의 힘',
+      rankTag: '# 재수전략',
+      promoTitle: '성적을 바꾼 재수생의 조건',
+      promoSub: '재수 후 성적을 올린 842명의 생활 재설계',
+      promoCards: [
+        { gradient: 'linear-gradient(135deg, #16a34a 0%, #22c55e 100%)', icon: '📖', stat: '55.6%', label: '성적 상승 1등 공신<br>\'절대적 학습량 증가\'', desc: '비법보다 압도적인 공부량이 먼저다. 방법과 환경도 공부량이 없으면 의미 없다.' },
+        { gradient: 'linear-gradient(135deg, #d97706 0%, #f59e0b 100%)', icon: '🏫', stat: '75.3%', label: '자유 대신<br>관리형 환경 선택', desc: '의지는 무너지지만 구조는 무너지지 않는다. 4명 중 3명이 관리형 학원을 선택했다.' },
+        { gradient: 'linear-gradient(135deg, #dc2626 0%, #ef4444 100%)', icon: '📵', stat: '83.7%', label: '인간관계 차단·최소화<br>일상 완전 재설계', desc: '성적을 올린 건 더 열심히 한 게 아니라, 방해 요소를 먼저 제거한 것이었다.' },
+        { gradient: 'linear-gradient(135deg, #7c3aed 0%, #a855f7 100%)', icon: '📝', stat: '61.9%', label: '강의보다 자습<br>비중을 높였다', desc: '강의 수를 늘리는 대신 자습의 밀도를 높인 것이 성적 상승의 실질적 동력이었다.' }
+      ],
+      promoTeaser: '재수는 같은 공부를 1년 더 하는 선택이 아니라, <strong>생활 전체를 다시 짜는 선택</strong>입니다. 이 각오 없이는 버티기 어렵습니다.'
+    }
+  ];
+
+  /* ── 셔플 ── */
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function setHTML(id, html) {
+    var el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  }
+
+  /* ── 히어로 렌더 ── */
+  function renderHero(a) {
+    var left = document.getElementById('heroLeft');
+    if (left) left.style.background = a.heroGradient;
+    setHTML('heroBgDeco', a.heroDeco);
+    setHTML('heroEyebrow', a.eyebrow);
+    setHTML('heroTitle', a.heroTitle);
+    setHTML('heroSub', a.heroSub);
+    setHTML('heroIntro', a.heroIntro);
+    setHTML('heroQuestion', a.heroQuestion);
+    setHTML('heroThumb', a.heroThumb);
+    var btn = document.getElementById('heroReadBtn');
+    if (btn) btn.href = a.url;
+  }
+
+  /* ── 프로모 블록 렌더 ── */
+  function renderPromo(slotId, a) {
+    var cards = a.promoCards.map(function (c) {
+      return '' +
+        '<a href="' + a.url + '" class="pb2-card">' +
+          '<div class="pb2-card-visual" style="background:' + c.gradient + '">' +
+            '<div class="pb2-card-icon">' + c.icon + '</div>' +
+            '<div class="pb2-card-stat">' + c.stat + '</div>' +
+          '</div>' +
+          '<div class="pb2-card-body">' +
+            '<div class="pb2-card-label">' + c.label + '</div>' +
+            '<div class="pb2-card-desc">' + c.desc + '</div>' +
+          '</div>' +
+        '</a>';
+    }).join('');
+
+    setHTML(slotId,
+      '<div class="pb2-head">' +
+        '<div class="pb2-head-left">' +
+          '<span class="pb2-eyebrow">' + a.eyebrow + '</span>' +
+          '<h2 class="pb2-title">' + a.promoTitle + '</h2>' +
+          '<p class="pb2-sub">' + a.promoSub + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pb2-grid">' + cards + '</div>' +
+      '<div class="pb2-footer">' +
+        '<p class="pb2-teaser">' + a.promoTeaser + '</p>' +
+        '<a href="' + a.url + '" class="pb2-btn">더 자세히 보기 →</a>' +
+      '</div>'
+    );
+  }
+
+  /* ── 셔플 후 렌더 ── */
+  var order = shuffle(ARTICLES);
+  renderHero(order[0]);
+  renderPromo('promoSlot1', order[1]);
+  renderPromo('promoSlot2', order[2]);
+
+  /* ── 히어로 확장 애니메이션 (모든 뷰포트 공통) ── */
+  setTimeout(function () {
+    document.getElementById('heroCard').classList.add('expanded');
+  }, 500);
+
+  /* ── 햄버거 메뉴 ── */
+  document.getElementById('hamburgerBtn').addEventListener('click', function () {
+    var nav = document.getElementById('mobileNav');
+    nav.classList.toggle('open');
+  });
+</script>
+
+</body>
+</html>
